@@ -1,0 +1,54 @@
+version: '3.8'
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: photography-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root123456
+      MYSQL_DATABASE: photography
+      MYSQL_USER: photography_user
+      MYSQL_PASSWORD: photography_pass
+      TZ: Asia/Shanghai
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    command: --default-authentication-plugin=mysql_native_password --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    networks:
+      - photography-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: photography-redis
+    ports:
+      - "6379:6379"
+    command: redis-server --requirepass redis123456
+    volumes:
+      - redis_data:/data
+    networks:
+      - photography-network
+
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    container_name: photography-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: admin
+      RABBITMQ_DEFAULT_PASS: admin123456
+    ports:
+      - "5672:5672"   # AMQP port
+      - "15672:15672" # Management UI
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    networks:
+      - photography-network
+
+volumes:
+  mysql_data:
+  redis_data:
+  rabbitmq_data:
+
+networks:
+  photography-network:
+    driver: bridge

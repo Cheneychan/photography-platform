@@ -1,0 +1,113 @@
+server:
+  port: 8080
+  servlet:
+    context-path: /api
+
+spring:
+  application:
+    name: photography-service
+
+  datasource:
+    url: jdbc:mysql://localhost:3306/photography?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false
+    username: root
+    password: root123456
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      minimum-idle: 5
+      maximum-pool-size: 20
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+
+  redis:
+    host: localhost
+    port: 6379
+    password: redis123456
+    database: 0
+    lettuce:
+      pool:
+        max-active: 8
+        max-idle: 8
+        min-idle: 0
+        max-wait: -1ms
+
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: admin
+    password: admin123456
+    listener:
+      simple:
+        acknowledge-mode: manual
+        prefetch: 1
+
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 20MB
+
+mybatis-plus:
+  mapper-locations: classpath:mapper/*.xml
+  type-aliases-package: com.photography.entity
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  global-config:
+    db-config:
+      id-type: auto
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+# JWT配置
+jwt:
+  secret: photography-secret-key-2024-change-in-production
+  expiration: 86400000  # 24小时 (毫秒)
+  refresh-expiration: 604800000  # 7天 (毫秒)
+
+# Redisson配置
+redisson:
+  address: redis://localhost:6379
+  password: redis123456
+  database: 0
+
+# 支付宝配置
+alipay:
+  app-id: your-alipay-app-id
+  private-key: your-alipay-private-key
+  public-key: your-alipay-public-key
+  gateway-url: https://openapi.alipaydev.com/gateway.do  # 沙箱环境
+  notify-url: http://your-domain.com/api/payments/alipay/notify
+  return-url: http://your-domain.com/payment/success
+
+# 微信支付配置
+wechat-pay:
+  app-id: your-wechat-app-id
+  mch-id: your-wechat-mch-id
+  api-v3-key: your-wechat-api-v3-key
+  private-key-path: classpath:wechat-pay-private-key.pem
+  merchant-serial-number: your-merchant-serial-number
+  notify-url: http://your-domain.com/api/payments/wechat/notify
+
+# 阿里云OSS配置
+aliyun:
+  oss:
+    endpoint: oss-cn-hangzhou.aliyuncs.com
+    access-key-id: your-access-key-id
+    access-key-secret: your-access-key-secret
+    bucket-name: photography-platform
+    url-prefix: https://photography-platform.oss-cn-hangzhou.aliyuncs.com/
+
+# 短信配置
+sms:
+  access-key-id: your-sms-access-key-id
+  access-key-secret: your-sms-access-key-secret
+  sign-name: 摄影平台
+  template-code: SMS_123456789
+
+logging:
+  level:
+    com.photography: debug
+    org.springframework.security: debug
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
